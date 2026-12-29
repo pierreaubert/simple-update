@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://www.spinorama.org/schemas/updates.schema.json",
+  "title": "Spinorama / SOTF / Sonium Updates Manifest",
+  "description": "Maps each application and platform to its latest version, download URL, package SHA-256, and signed SBOM metadata.",
+  "type": "object",
+  "required": ["schema_version", "apps"],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "default_source": {
+      "type": "string",
+      "enum": ["manifest", "github"],
+      "default": "manifest"
+    },
+    "apps": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/appEntry"
+      }
+    }
+  },
+  "$defs": {
+    "appEntry": {
+      "type": "object",
+      "required": ["latest_version"],
+      "properties": {
+        "latest_version": {
+          "type": "string",
+          "description": "Semantic version string without leading 'v' (for example 0.8.4)."
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["stable", "beta", "alpha"],
+          "default": "stable"
+        },
+        "github_repo": {
+          "type": "string",
+          "description": "Optional owner/repo used for GitHub Releases fallback or source switching."
+        },
+        "release_notes_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "min_supported_version": {
+          "type": "string"
+        },
+        "platforms": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/platformPackage"
+          }
+        }
+      }
+    },
+    "platformPackage": {
+      "type": "object",
+      "required": ["url", "sha256", "sbom"],
+      "properties": {
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "size_bytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sbom": {
+          "$ref": "#/$defs/sbomInfo"
+        }
+      }
+    },
+    "sbomInfo": {
+      "type": "object",
+      "required": ["format", "sha256", "signature", "public_key_id"],
+      "properties": {
+        "format": {
+          "type": "string",
+          "enum": ["spdx-json", "cyclonedx-json"]
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "inline": {
+          "type": "string",
+          "description": "Optional raw SBOM JSON payload when embedded directly in updates.json."
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-fA-F]{64}$"
+        },
+        "signature": {
+          "type": "string",
+          "description": "Base64-encoded detached Ed25519 signature over the exact SBOM bytes."
+        },
+        "public_key_id": {
+          "type": "string",
+          "description": "Identifier matching a trusted Ed25519 public key bundled in the application."
+        }
+      }
+    }
+  }
+}
